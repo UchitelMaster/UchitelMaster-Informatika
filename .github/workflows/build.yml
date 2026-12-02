@@ -34,7 +34,7 @@ jobs:
       - name: Upload EXE artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: teacher-master-windows-exe
+          name: uchitel-master-informatika-windows-exe
           path: dist/*.exe
           if-no-files-found: error
 
