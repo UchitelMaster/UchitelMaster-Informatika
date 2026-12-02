@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self';"
+  >
+  <title>Учитель-Мастер Информатика</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header no-print">
+      <div class="brand">
+        <img src="../assets/icons/logo.svg" alt="Логотип Учитель-Мастер Информатика" class="brand-icon">
+        <div class="brand-text">
+          <span class="app-title logo">Учитель-Мастер Информатика</span>
+          <span class="app-subtitle">Интерактивная доска, расчётчик ИКТ и конструктор тестов • Офлайн</span>
+        </div>
+      </div>
+
+      <nav class="main-nav" role="tablist" aria-label="Разделы приложения">
+        <button class="nav-tab is-active" data-tab="board" role="tab" aria-selected="true">
+          Доска
+        </button>
+        <button class="nav-tab" data-tab="calc" role="tab" aria-selected="false">
+          Расчётчик ИКТ
+        </button>
+        <button class="nav-tab" data-tab="tests" role="tab" aria-selected="false">
+          Проверочные
+        </button>
+      </nav>
+    </header>
+
+    <main class="app-main">
+      <section id="tab-board" class="tab-panel is-active board-module" aria-label="Интерактивная доска">
+        <div class="toolbar board-toolbar no-print">
+          <div class="tool-group">
+            <button id="tool-brush" class="btn btn-tool is-active" title="Кисть (B)">Кисть</button>
+            <button id="tool-eraser" class="btn btn-tool" title="Ластик (E)">Ластик</button>
+          </div>
+
+          <div class="tool-divider"></div>
+
+          <div class="tool-group">
+            <label for="board-size" class="tool-label">Толщина:</label>
+            <input id="board-size" type="range" min="1" max="40" value="4">
+            <span id="board-size-value" class="badge">4 px</span>
+          </div>
+
+          <div class="tool-divider"></div>
+
+          <div class="tool-group">
+            <span class="tool-label">Цвет:</span>
+            <div class="color-swatches" id="board-swatches">
+              <button class="swatch is-active" data-color="#111827" style="background:#111827" title="Чёрный"></button>
+              <button class="swatch" data-color="#0284c7" style="background:#0284c7" title="Синий"></button>
+              <button class="swatch" data-color="#dc2626" style="background:#dc2626" title="Красный"></button>
+              <button class="swatch" data-color="#16a34a" style="background:#16a34a" title="Зелёный"></button>
+              <button class="swatch" data-color="#ea580c" style="background:#ea580c" title="Оранжевый"></button>
+              <button class="swatch" data-color="#7c3aed" style="background:#7c3aed" title="Фиолетовый"></button>
+            </div>
+            <input id="board-color" type="color" value="#111827" title="Выбрать произвольный цвет">
+          </div>
+
+          <div class="tool-divider"></div>
+
+          <div class="tool-group">
+            <button id="board-grid-toggle" class="btn btn-secondary" aria-pressed="true">Сетка: Вкл</button>
+            <button id="board-undo" class="btn btn-secondary" title="Отменить (Ctrl+Z)" disabled>Отменить</button>
+            <button id="board-redo" class="btn btn-secondary" title="Повторить (Ctrl+Y)" disabled>Повторить</button>
+            <button id="board-clear" class="btn btn-danger">Очистить</button>
+          </div>
+
+          <div class="tool-spacer"></div>
+
+          <div class="tool-group">
+            <span id="board-status" class="status-pill">Готово</span>
+            <button id="board-save-png" class="btn btn-primary">Сохранить PNG</button>
+          </div>
+        </div>
+
+        <div class="board-stage" id="board-stage">
+          <canvas id="board-canvas"></canvas>
+        </div>
+      </section>
+
+      <section id="tab-calc" class="tab-panel calc-module" aria-label="Расчётчик информатики">
+        <div class="panel-header-row no-print">
+          <h2 class="section-title">Расчётчик учителя информатики</h2>
+          <button id="calc-export-csv" class="btn btn-primary">Экспорт всех расчётов в CSV</button>
+        </div>
+
+        <div class="calc-grid">
+          <article class="card card-wide">
+            <div class="card-header">
+              <h3 class="section-title">Калькулятор оценок и прогноз среднего балла</h3>
+              <div class="quick-grades">
+                <button class="btn btn-chip" data-add-grade="5">+5</button>
+                <button class="btn btn-chip" data-add-grade="4">+4</button>
+                <button class="btn btn-chip" data-add-grade="3">+3</button>
+                <button class="btn btn-chip" data-add-grade="2">+2</button>
+                <button id="grades-clear" class="btn btn-secondary btn-sm">Очистить</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="grades-input">Список оценок (через пробел, запятую или слитно, например: 5 4 4 3 5):</label>
+              <input id="grades-input" type="text" class="input" placeholder="Например: 5 4 4 5 3 4">
+            </div>
+
+            <div class="metrics-row">
+              <div class="metric-box">
+                <span class="metric-label">Средний балл</span>
+                <strong id="metric-avg" class="metric-value">—</strong>
+              </div>
+              <div class="metric-box">
+                <span class="metric-label">Количество</span>
+                <strong id="metric-count" class="metric-value">0</strong>
+              </div>
+              <div class="metric-box">
+                <span class="metric-label">Качество знаний (4 и 5)</span>
+                <strong id="metric-quality" class="metric-value">0%</strong>
+              </div>
+              <div class="metric-box">
+                <span class="metric-label">Успеваемость (3, 4 и 5)</span>
+                <strong id="metric-success" class="metric-value">0%</strong>
+              </div>
+            </div>
+
+            <div id="grades-distribution" class="distribution-row"></div>
+
+            <div class="whatif-box">
+              <h4>Пересчёт «Что будет, если поставить X»</h4>
+              <div class="whatif-controls">
+                <label>
+                  Оценка X:
+                  <select id="whatif-grade" class="input input-inline">
+                    <option value="5" selected>5</option>
+                    <option value="4">4</option>
+                    <option value="3">3</option>
+                    <option value="2">2</option>
+                  </select>
+                </label>
+                <label>
+                  Количество:
+                  <input id="whatif-count" type="number" min="1" max="20" value="1" class="input input-inline input-narrow">
+                </label>
+                <div id="whatif-result" class="whatif-result">Введите оценки выше для прогноза.</div>
+              </div>
+              <div id="whatif-table-wrap" class="table-wrap"></div>
+            </div>
+          </article>
+
+          <article class="card">
+            <h3 class="section-title">Системы счисления (2 ↔ 8 ↔ 10 ↔ 16 и др.)</h3>
+            <div class="form-row">
+              <div class="form-group flex-1">
+                <label for="radix-input">Число:</label>
+                <input id="radix-input" type="text" class="input mono" placeholder="Например: 255 или 11111111" value="255">
+              </div>
+              <div class="form-group">
+                <label for="radix-base">Основание:</label>
+                <select id="radix-base" class="input">
+                  <option value="2">2 (BIN)</option>
+                  <option value="3">3 (TERN)</option>
+                  <option value="8">8 (OCT)</option>
+                  <option value="10" selected>10 (DEC)</option>
+                  <option value="16">16 (HEX)</option>
+                </select>
+              </div>
+            </div>
+            <div id="radix-error" class="inline-error" hidden></div>
+
+            <div class="radix-outputs">
+              <div class="output-row">
+                <span class="output-label">Двоичная (2):</span>
+                <code id="out-bin" class="output-value">—</code>
+                <button class="btn btn-secondary btn-xs" data-copy-target="out-bin">Копировать</button>
+              </div>
+              <div class="output-row">
+                <span class="output-label">Восьмеричная (8):</span>
+                <code id="out-oct" class="output-value">—</code>
+                <button class="btn btn-secondary btn-xs" data-copy-target="out-oct">Копировать</button>
+              </div>
+              <div class="output-row">
+                <span class="output-label">Десятичная (10):</span>
+                <code id="out-dec" class="output-value">—</code>
+                <button class="btn btn-secondary btn-xs" data-copy-target="out-dec">Копировать</button>
+              </div>
+              <div class="output-row">
+                <span class="output-label">Шестнадцатеричная (16):</span>
+                <code id="out-hex" class="output-value">—</code>
+                <button class="btn btn-secondary btn-xs" data-copy-target="out-hex">Копировать</button>
+              </div>
+              <div class="output-row">
+                <span class="output-label">Значащие нули / единицы (в 2-й):</span>
+                <code id="out-bin-stats" class="output-value">—</code>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <h3 class="section-title">Объём информации и время передачи</h3>
+            <div class="form-row">
+              <div class="form-group flex-1">
+                <label for="file-size-input">Объём данных:</label>
+                <input id="file-size-input" type="number" min="0" step="any" class="input mono" value="10">
+              </div>
+              <div class="form-group">
+                <label for="file-size-unit">Единица:</label>
+                <select id="file-size-unit" class="input">
+                  <option value="bit">Биты</option>
+                  <option value="byte">Байты</option>
+                  <option value="kb">КБ</option>
+                  <option value="mb" selected>МБ</option>
+                  <option value="gb">ГБ</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="file-size-standard">База:</label>
+                <select id="file-size-standard" class="input">
+                  <option value="1024" selected>1024 (ЕГЭ / ОГЭ)</option>
+                  <option value="1000">1000 (СИ)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="size-grid">
+              <div class="size-item"><span>Биты</span><strong id="size-bits" class="mono">—</strong></div>
+              <div class="size-item"><span>Байты</span><strong id="size-bytes" class="mono">—</strong></div>
+              <div class="size-item"><span>КБ</span><strong id="size-kb" class="mono">—</strong></div>
+              <div class="size-item"><span>МБ</span><strong id="size-mb" class="mono">—</strong></div>
+            </div>
+
+            <div class="form-row speed-row">
+              <div class="form-group flex-1">
+                <label for="net-speed-input">Скорость канала:</label>
+                <input id="net-speed-input" type="number" min="0" step="any" class="input mono" value="100">
+              </div>
+              <div class="form-group">
+                <label for="net-speed-unit">Единица скорости:</label>
+                <select id="net-speed-unit" class="input">
+                  <option value="bps">бит/с</option>
+                  <option value="kbps">Кбит/с</option>
+                  <option value="mbps" selected>Мбит/с</option>
+                  <option value="kBps">КБ/с</option>
+                  <option value="mBps">МБ/с</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="transfer-box">
+              <span>Время передачи:</span>
+              <strong id="transfer-time" class="mono">—</strong>
+            </div>
+          </article>
+
+          <article class="card card-wide">
+            <div class="card-header">
+              <h3 class="section-title">Кодирование информации (формулы I = K · i и N = 2ⁱ)</h3>
+              <span class="badge">Задачи ОГЭ / ЕГЭ по информатике</span>
+            </div>
+            <div class="info-calc-grid">
+              <div class="sub-box">
+                <h4>1. Текстовое сообщение (I = K · i)</h4>
+                <div class="form-row">
+                  <div class="form-group flex-1">
+                    <label for="text-chars-input">Символов (K):</label>
+                    <input id="text-chars-input" type="number" min="0" step="1" class="input mono" value="64">
+                  </div>
+                  <div class="form-group flex-1">
+                    <label for="alphabet-power-input">Мощность алфавита (N):</label>
+                    <input id="alphabet-power-input" type="number" min="1" step="1" class="input mono" value="32">
+                  </div>
+                </div>
+                <div id="text-info-result" class="whatif-result mono">—</div>
+              </div>
+
+              <div class="sub-box">
+                <h4>2. Растровое изображение (I = W · H · i)</h4>
+                <div class="form-row">
+                  <div class="form-group flex-1">
+                    <label for="img-width-input">Ширина (px):</label>
+                    <input id="img-width-input" type="number" min="1" step="1" class="input mono" value="128">
+                  </div>
+                  <div class="form-group flex-1">
+                    <label for="img-height-input">Высота (px):</label>
+                    <input id="img-height-input" type="number" min="1" step="1" class="input mono" value="128">
+                  </div>
+                  <div class="form-group flex-1">
+                    <label for="img-colors-input">Палитра (цветов):</label>
+                    <input id="img-colors-input" type="number" min="2" step="1" class="input mono" value="256">
+                  </div>
+                </div>
+                <div id="img-info-result" class="whatif-result mono">—</div>
+              </div>
+
+              <div class="sub-box">
+                <h4>3. Звуковой файл (I = k · f · i · t)</h4>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="audio-channels-input">Каналы:</label>
+                    <select id="audio-channels-input" class="input">
+                      <option value="1">1 (Моно)</option>
+                      <option value="2" selected>2 (Стерео)</option>
+                      <option value="4">4 (Квадро)</option>
+                    </select>
+                  </div>
+                  <div class="form-group flex-1">
+                    <label for="audio-rate-input">Частота (кГц):</label>
+                    <input id="audio-rate-input" type="number" min="0.1" step="any" class="input mono" value="44.1">
+                  </div>
+                  <div class="form-group flex-1">
+                    <label for="audio-depth-input">Разрядность (бит):</label>
+                    <input id="audio-depth-input" type="number" min="1" step="1" class="input mono" value="16">
+                  </div>
+                  <div class="form-group flex-1">
+                    <label for="audio-sec-input">Время (сек):</label>
+                    <input id="audio-sec-input" type="number" min="0" step="any" class="input mono" value="10">
+                  </div>
+                </div>
+                <div id="audio-info-result" class="whatif-result mono">—</div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="tab-tests" class="tab-panel tests-module" aria-label="Конструктор проверочных работ по информатике">
+        <div class="toolbar tests-toolbar no-print">
+          <div class="tool-group flex-1">
+            <label for="test-title-input" class="tool-label">Название:</label>
+            <input id="test-title-input" type="text" class="input test-title-field" value="Проверочная работа по информатике" placeholder="Введите название работы">
+          </div>
+
+          <div class="tool-group">
+            <button id="tests-mode-editor" class="btn btn-tool is-active">Конструктор</button>
+            <button id="tests-generate-variant" class="btn btn-primary">Сгенерировать вариант</button>
+            <button id="tests-show-key" class="btn btn-secondary">Ключ ответов</button>
+          </div>
+
+          <div class="tool-divider"></div>
+
+          <div class="tool-group">
+            <button id="tests-import-json" class="btn btn-secondary">Импорт JSON</button>
+            <button id="tests-export-json" class="btn btn-secondary">Экспорт JSON</button>
+            <button id="tests-print" class="btn btn-secondary">Печать</button>
+          </div>
+        </div>
+
+        <div id="tests-editor-view" class="tests-layout no-print">
+          <aside class="card tests-editor-panel">
+            <h3 id="question-form-title" class="section-title">Новый вопрос</h3>
+            <form id="question-form" autocomplete="off">
+              <div class="form-group">
+                <label for="q-text">Текст вопроса:</label>
+                <textarea id="q-text" class="input textarea" rows="3" placeholder="Введите формулировку вопроса по информатике..."></textarea>
+              </div>
+
+              <div class="form-group">
+                <span class="field-label">Тип вопроса:</span>
+                <div class="radio-row">
+                  <label class="radio-label">
+                    <input type="radio" name="q-type" value="single" checked>
+                    Один правильный ответ
+                  </label>
+                  <label class="radio-label">
+                    <input type="radio" name="q-type" value="multiple">
+                    Несколько правильных
+                  </label>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <div class="options-header">
+                  <span class="field-label">Варианты ответа (отметьте правильные):</span>
+                  <button type="button" id="q-add-option" class="btn btn-secondary btn-xs">+ Вариант</button>
+                </div>
+                <div id="q-options-list" class="options-editor-list"></div>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" id="q-submit-btn" class="btn btn-primary">Добавить вопрос</button>
+                <button type="button" id="q-cancel-edit" class="btn btn-secondary" hidden>Отмена</button>
+              </div>
+            </form>
+          </aside>
+
+          <section class="card tests-list-panel">
+            <div class="card-header">
+              <h3 class="section-title">Банк вопросов</h3>
+              <span id="tests-count-badge" class="badge">0 вопросов</span>
+            </div>
+            <div id="questions-list" class="questions-list"></div>
+          </section>
+        </div>
+
+        <div id="tests-variant-view" class="print-sheet-wrapper" hidden>
+          <div class="sheet-actions no-print">
+            <span id="variant-info-label" class="status-pill">Вариант №1</span>
+            <button id="tests-reshuffle" class="btn btn-primary btn-sm">Перемешать заново</button>
+            <button id="tests-print-variant" class="btn btn-secondary btn-sm">Распечатать вариант</button>
+          </div>
+          <article id="variant-sheet" class="print-sheet"></article>
+        </div>
+
+        <div id="tests-key-view" class="print-sheet-wrapper" hidden>
+          <div class="sheet-actions no-print">
+            <span id="key-info-label" class="status-pill">Ключ для учителя</span>
+            <button id="tests-print-key" class="btn btn-secondary btn-sm">Распечатать ключ</button>
+          </div>
+          <article id="key-sheet" class="print-sheet"></article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer no-print">
+      <span>Учитель-Мастер Информатика • Локальная работа без интернета</span>
+      <span id="userdata-path-label" class="footer-path"></span>
+    </footer>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

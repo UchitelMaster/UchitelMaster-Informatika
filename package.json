@@ -1,0 +1,22 @@
+{
+  "name": "teacher-master-informatics",
+  "version": "1.1.0",
+  "description": "Офлайн десктопное приложение для учителя информатики: доска, расчётчик и конструктор проверочных работ",
+  "main": "main.js",
+  "author": "Учитель-Мастер Информатика",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "icons": "node main.js --generate-icons",
+    "predist": "npm run icons",
+    "predist:nsis": "npm run icons",
+    "predist:portable": "npm run icons",
+    "dist": "electron-builder --win nsis portable --publish never",
+    "dist:nsis": "electron-builder --win nsis --publish never",
+    "dist:portable": "electron-builder --win portable --publish never"
+  },
+  "devDependencies": {
+    "electron": "^33.4.0",
+    "electron-builder": "^25.1.8"
+  }
+}
